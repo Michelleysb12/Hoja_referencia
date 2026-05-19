@@ -1,0 +1,125 @@
+\documentclass[a4paper, 10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=20mm,
+ top=20mm,
+ }
+\pagestyle{empty} 
+
+\title{Hoja de Referencia de MIPS}
+\author{Michelle Sayas}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty} 
+
+\section*{Datos de Referencia de MIPS}
+
+\subsection*{Instrucciones Básicas (Referencia, sin detalles de formato)}
+\begin{itemize}
+    \item \textbf{ADD / ADDI:} Suma / Suma Inmediata. $R[rd] = R[rs] + R[rt]$ o $R[rt] = R[rs] + \text{ExtSign}(\text{inmediato})$.
+    \item \textbf{SUB:} Resta. $R[rd] = R[rs] - R[rt]$.
+    \item \textbf{AND / OR / XOR:} Operaciones Lógicas.
+    \item \textbf{SLL / SRL:} Desplazamiento Lógico Izquierda / Derecha. $R[rd] = R[rt] \ll \text{shamt}$ o $R[rd] = R[rt] \gg \text{shamt}$.
+    \item \textbf{LW / SW:} Carga Palabra / Almacena Palabra. $R[rt] = \text{Mem}[R[rs] + \text{offset}]$ o $\text{Mem}[R[rs] + \text{offset}] = R[rt]$.
+    \item \textbf{BEQ / BNE:} Salto Condicional (Igual / No Igual). $\text{if}(R[rs] == R[rt]) \text{ PC} = \text{PC} + 4 + \text{Desalto}$.
+    \item \textbf{J / JAL / JR:} Salto Incondicional / Salto y Enlace / Salto Registro. $\text{PC} = \text{dirección}$ o $\text{PC} = R[rs]$.
+\end{itemize}
+
+\subsection*{Formatos de Instrucción}
+\begin{itemize}
+    \item \textbf{Tipo R:} $\underbrace{\text{op}(6)}_{\text{Cod op}} | \underbrace{\text{rs}(5)} | \underbrace{\text{rt}(5)} | \underbrace{\text{rd}(5)} | \underbrace{\text{shamt}(5)} | \underbrace{\text{funct}(6)}_{\text{func}}$
+    \item \textbf{Tipo I:} $\underbrace{\text{op}(6)}_{\text{Cod op}} | \underbrace{\text{rs}(5)} | \underbrace{\text{rt}(5)} | \underbrace{\text{inmediato}(16)}$
+    \item \textbf{Tipo J:} $\underbrace{\text{op}(6)}_{\text{Cod op}} | \underbrace{\text{dirección}(26)}$
+\end{itemize}
+
+\subsection*{Convenio de Registros}
+\begin{itemize}
+    \item \textbf{\$zero (0):} Valor constante 0.
+    \item \textbf{\$v0-\$v1 (2-3):} Valores de resultado de funciones.
+    \item \textbf{\$a0-\$a3 (4-7):} Argumentos de funciones.
+    \item \textbf{\$t0-\$t9 (8-15, 24-25):} Registros temporales. \textbf{No} se conserva en llamada.
+    \item \textbf{\$s0-\$s7 (16-23):} Registros salvados. \textbf{Sí} se conserva en llamada.
+    \item \textbf{\$gp (28):} Puntero global.
+    \item \textbf{\$sp (29):} Puntero de pila.
+    \item \textbf{\$fp (30):} Puntero de marco.
+    \item \textbf{\$ra (31):} Dirección de retorno.
+\end{itemize}
+
+\section*{Estándar de Punto Flotante IEEE 754}
+
+\subsection*{Formato General}
+$$(-1)^{\text{S}} \times (1 + \text{Fracción}) \times 2^{\text{Exponente} - \text{Bias}}$$
+\begin{itemize}
+    \item \textbf{Signo (S):} 1 bit.
+    \item \textbf{Exponente Sesgado:} $\text{Exponente} = \text{Exponente} + \text{Bias}$.
+\end{itemize}
+
+\subsection*{Formatos de Precisión (Valores Clave)}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Precisión} & \textbf{Total (bits)} & \textbf{Signo} & \textbf{Exponente (n)} & \textbf{Fracción (k)} & \textbf{Bias} \\
+\hline
+\textbf{Simple} & 32 & 1 & 8 & 23 & 127 \\
+\textbf{Doble} & 64 & 1 & 11 & 52 & 1023 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{Clasificación de Exponente Sesgado}
+\begin{itemize}
+    \item \textbf{Exponente $\in [1, 2^{n}-2]$:} Número normalizado.
+    \item \textbf{Exponente = 0, Fracción $\ne 0$:} Número desnormalizado.
+    \item \textbf{Exponente = 0, Fracción = 0:} Cero ($\pm 0$).
+    \item \textbf{Exponente = $2^{n}-1$, Fracción = 0:} Infinito ($\pm \infty$).
+    \item \textbf{Exponente = $2^{n}-1$, Fracción $\ne 0$:} NaN (Not a Number).
+\end{itemize}
+
+\section*{Códigos de Excepciones de MIPS}
+
+\begin{itemize}
+    \item \textbf{Int (0):} Interrupción (hardware).
+    \item \textbf{AdEL (4):} Excepción de Error de Dirección (Carga). Dirección de búsqueda de instrucción.
+    \item \textbf{AdES (5):} Excepción de Error de Dirección (Almacenamiento).
+    \item \textbf{IBE / DBE (6/7):} Error de Bus en Búsqueda Instrucción / Error de Bus en Carga o Almacenamiento de datos.
+    \item \textbf{Sys (8):} Excepción de Llamada al Sistema (syscall).
+    \item \textbf{Ov (12):} Excepción de Desbordamiento de Punto Fijo.
+    \item \textbf{Tr (13):} Excepción de Trap.
+    \item \textbf{FPE (15):} Excepción de Punto Flotante.
+\end{itemize}
+
+\section*{Tamaños y Prefijos}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Tamaño} & \textbf{Prefijo} & \textbf{Tamaño} & \textbf{Prefijo} \\
+\hline
+$10^{3}$ & Kilo & $2^{10}$ & Kibi \\
+$10^{6}$ & Mega & $2^{20}$ & Mebi \\
+$10^{9}$ & Giga & $2^{30}$ & Gibi \\
+$10^{12}$ & Tera & $2^{40}$ & Tebi \\
+\hline
+\end{tabular}
+\quad
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Tamaño} & \textbf{Prefijo} & \textbf{Tamaño} & \textbf{Prefijo} \\
+\hline
+$10^{-3}$ & mili & $2^{-10}$ & micro \\
+$10^{-6}$ & micro & $2^{-20}$ & nano \\
+$10^{-9}$ & nano & $2^{-30}$ & pico \\
+$10^{-12}$ & pico & $2^{-40}$ & femto \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}
